@@ -1,4 +1,3 @@
-
 name: Build Pocket Tundra APK
 
 on:
@@ -27,11 +26,19 @@ jobs:
         run: |
           unzip -o Pocket_Tundra_Pixel_Portrait.zip -d game
 
+      - name: Prepare web files
+        working-directory: game/PocketTundraWeb
+        run: |
+          mkdir -p www
+          cp index.html style.css game.js manifest.webmanifest www/
+          cp -r assets www/ 2>/dev/null || true
+          node -e "const fs=require('fs');const p=require('./capacitor.config.json');p.webDir='www';fs.writeFileSync('./capacitor.config.json',JSON.stringify(p,null,2))"
+
       - name: Install dependencies
         working-directory: game/PocketTundraWeb
         run: npm install
 
-      - name: Add Android platform
+      - name: Add Android
         working-directory: game/PocketTundraWeb
         run: npx cap add android
 
