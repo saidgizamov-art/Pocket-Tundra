@@ -9,41 +9,39 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Download repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Java
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Node.js
+      - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: '20'
 
-      - name: Extract game ZIP
+      - name: Extract game
         run: |
           unzip -o Pocket_Tundra_Pixel_Portrait.zip -d game
 
       - name: Install dependencies
-        run: |
-          cd game
-          PROJECT=$(find . -name package.json -print -quit)
-          if [ -z "$PROJECT" ]; then
-            echo "package.json not found"
-            exit 1
-          fi
-          cd "$(dirname "$PROJECT")"
-          npm install
-          npx cap sync android
+        working-directory: game/PocketTundraWeb
+        run: npm install
+
+      - name: Add Android platform
+        working-directory: game/PocketTundraWeb
+        run: npx cap add android
+
+      - name: Sync Android
+        working-directory: game/PocketTundraWeb
+        run: npx cap sync android
 
       - name: Build APK
+        working-directory: game/PocketTundraWeb/android
         run: |
-          cd game
-          ANDROID_DIR=$(find . -type d -name android -print -quit)
-          cd "$ANDROID_DIR"
           chmod +x gradlew
           ./gradlew assembleDebug
 
@@ -51,4 +49,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Pocket-Tundra-APK
-          path: game/**/app/build/outputs/apk/debug/*.apk
+          path: game/PocketTundraWeb/android/app/build/outputs/apk/debug/app-debug.apk
